@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Indian Dynamic Calendar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.8s ease-in-out;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-size: 200% 200%;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* Dynamic Backgrounds */
+        .morning { background: linear-gradient(135deg, #FF7E5F, #FEB47B); }
+        .afternoon { background: linear-gradient(135deg, #00C6FF, #0072FF); }
+        .evening { background: linear-gradient(135deg, #F3904F, #3B4371); }
+        .night { background: linear-gradient(135deg, #0F2027, #203A43, #2C5364); }
+        .holi { background: linear-gradient(45deg, #ff0080, #ff8c00, #40e0d0, #ff0080); animation: gradientMove 3s ease infinite; }
+        .diwali { background: linear-gradient(135deg, #2b0000, #b20000, #ff6600); }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Main Glassmorphism Container */
+        .calendar-container {
+            display: flex;
+            width: 90%;
+            max-width: 1100px;
+            height: 80vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        /* Left Panel - Today's Highlight */
+        .left-panel {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .today-info { margin-top: 20px; }
+        #greeting { font-size: 1.5rem; font-weight: 300; opacity: 0.9; margin-bottom: 10px; }
+        #big-date { font-size: 8rem; font-weight: 800; line-height: 1; text-shadow: 2px 4px 10px rgba(0,0,0,0.3); }
+        #big-day { font-size: 2.5rem; font-weight: 400; margin-bottom: 5px; }
+        #big-month-year { font-size: 1.5rem; opacity: 0.8; }
+        
+        .time-box {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 25px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 30px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        #festival-alert {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.3);
+            border-left: 5px solid gold;
+            border-radius: 10px;
+            display: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Right Panel - The Actual Calendar */
+        .right-panel {
+            flex: 2;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .month-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .month-navigation button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .month-navigation button:hover { background: rgba(255, 255, 255, 0.4); transform: scale(1.05); }
+        #current-month-display { font-size: 2rem; font-weight: 600; }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: minmax(60px, auto);
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .day-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .day-box:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .day-box.empty { background: transparent; cursor: default; }
+        .day-box.empty:hover { transform: none; box-shadow: none; }
+        
+        /* Highlight Today */
+        .day-box.today {
+            background: linear-gradient(135deg, #ff9a44, #fc6076);
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px rgba(255, 154, 68, 0.6);
+        }
+
+        /* Festival Marker */
+        .day-box.festival { border: 2px solid gold; color: gold; font-weight: bold; }
+        .festival-dot {
+            width: 6px;
+            height: 6px;
+            background-color: gold;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 8px;
+        }
+
+        @media (max-width: 800px) {
+            .calendar-container { flex-direction: column; height: auto; }
+            .left-panel { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); text-align: center; }
+            .time-box { margin: 20px auto 0; }
+        }
+    </style>
+</head>
+<body id="body-bg" class="morning">
+
+    <div class="calendar-container">
+        <div class="left-panel">
+            <div>
+                <div id="greeting">Shubh Prabhat! 🌅</div>
+                <div class="today-info">
+                    <div id="big-day">Saturday</div>
+                    <div id="big-date">21</div>
+                    <div id="big-month-year">February 2026</div>
+                </div>
+                <div id="festival-alert">Aaj Tyohar Hai!</div>
+            </div>
+            <div class="time-box" id="time-display">00:00:00 AM</div>
+        </div>
+
+        <div class="right-panel">
+            <div class="month-navigation">
+                <button onclick="changeMonth(-1)">&#8592; Prev</button>
+                <div id="current-month-display">February 2026</div>
+                <button onclick="changeMonth(1)">Next &#8594;</button>
+            </div>
+            
+            <div class="weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            
+            <div class="days-grid" id="days-grid">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Indian Festivals & Important Dates
+        const festivals = {
+            "03-04": { name: "Holi", theme: "holi", msg: "Aapko aur aapke parivaar ko Holi ki hardik shubhkamnayein! 🎨" },
+            "08-15": { name: "Independence Day", theme: "morning", msg: "Happy Independence Day! Jai Hind! 🇮🇳" },
+            "10-31": { name: "Diwali", theme: "diwali", msg: "Shubh Deepawali! 🪔" }, 
+            "01-01": { name: "New Year", theme: "night", msg: "Naya Saal Mubarak! ✨" },
+            "01-26": { name: "Republic Day", theme: "morning", msg: "Happy Republic Day! 🇮🇳" }
+        };
+
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+        function initCalendar() {
+            updateTimeAndTheme();
+            setInterval(updateTimeAndTheme, 1000);
+            renderCalendar(currentMonth, currentYear);
+        }
+
+        function updateTimeAndTheme() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = String(now.getMinutes()).padStart(2, '0');
+            let seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            let displayHours = String(hours % 12 || 12).padStart(2, '0');
+            document.getElementById('time-display').innerText = `${displayHours}:${minutes}:${seconds} ${ampm}`;
+
+            // Update Left Panel Today Info
+            document.getElementById('big-day').innerText = dayNames[now.getDay()];
+            document.getElementById('big-date').innerText = now.getDate();
+            document.getElementById('big-month-year').innerText = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+            // Theme and Festival Logic
+            const body = document.getElementById('body-bg');
+            let monthStr = String(now.getMonth() + 1).padStart(2, '0');
+            let dayStr = String(now.getDate()).padStart(2, '0');
+            let todayKey = `${monthStr}-${dayStr}`;
+
+            let greeting = "Namaste!";
+            
+            if (festivals[todayKey]) {
+                let fest = festivals[todayKey];
+                body.className = fest.theme;
+                document.getElementById('festival-alert').style.display = 'block';
+                document.getElementById('festival-alert').innerText = fest.msg;
+                document.getElementById('greeting').innerText = `Happy ${fest.name}! 🎉`;
+            } else {
+                document.getElementById('festival-alert').style.display = 'none';
+                if (hours >= 5 && hours < 12) { body.className = 'morning'; greeting = "Shubh Prabhat! 🌅"; }
+                else if (hours >= 12 && hours < 17) { body.className = 'afternoon'; greeting = "Shubh Dopehar! ☀️"; }
+                else if (hours >= 17 && hours < 20) { body.className = 'evening'; greeting = "Shubh Sandhya! 🌇"; }
+                else { body.className = 'night'; greeting = "Shubh Ratri! 🌙"; }
+                document.getElementById('greeting').innerText = greeting;
+            }
+        }
+
+        function renderCalendar(month, year) {
+            const grid = document.getElementById('days-grid');
+            grid.innerHTML = ""; // Clear previous grid
+            document.getElementById('current-month-display').innerText = `${monthNames[month]} ${year}`;
+
+            let firstDay = new Date(year, month, 1).getDay();
+            let daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Create empty boxes for offset
+            for (let i = 0; i < firstDay; i++) {
+                let emptyBox = document.createElement("div");
+                emptyBox.classList.add("day-box", "empty");
+                grid.appendChild(emptyBox);
+            }
+
+            // Create actual days
+            let today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                let dayBox = document.createElement("div");
+                dayBox.classList.add("day-box");
+                dayBox.innerText = i;
+
+                // Check for Today
+                if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    dayBox.classList.add("today");
+                }
+
+                // Check for Festivals in the rendered month
+                let mStr = String(month + 1).padStart(2, '0');
+                let dStr = String(i).padStart(2, '0');
+                if (festivals[`${mStr}-${dStr}`]) {
+                    dayBox.classList.add("festival");
+                    dayBox.title = festivals[`${mStr}-${dStr}`].name;
+                    let dot = document.createElement("div");
+                    dot.classList.add("festival-dot");
+                    dayBox.appendChild(dot);
+                }
+
+                grid.appendChild(dayBox);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            renderCalendar(currentMonth, currentYear);
+        }
+
+        // Start the engine
+        initCalendar();
+    </script>
+</body>
+</html>
